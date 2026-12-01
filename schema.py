@@ -1,0 +1,71 @@
+from datetime import datetime
+from sqlmodel import SQLModel, Field
+
+class BookBase(SQLModel):
+    title: str
+    author: str | None = None 
+    isbn: str = Field(unique=True)
+    total_copies: int
+    available_copies: int
+
+class Book(BookBase, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+
+class BookCreate(BookBase):
+    pass
+
+class BookRead(BookBase):
+    id: int
+
+class BookUpdate(SQLModel):
+    title: str | None = None
+    author: str | None = None
+    total_copies: int | None = None
+    available_copies: int | None = None
+
+class MemberBase(SQLModel):
+    name: str
+    email: str = Field(unique=True)
+    active: bool = True
+
+class Member(MemberBase, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    join_date: datetime = Field(default_factory=datetime.now)
+
+class MemberCreate(MemberBase):
+    pass
+
+class MemberRead(MemberBase):
+    id: int
+    join_date: datetime
+
+class MemberUpdate(SQLModel):
+    name: str | None = None
+    email: str | None = None
+    active: bool | None = None
+
+class LoanBase(SQLModel):
+    book_id: int = Field(foreign_key="book.id")
+    member_id: int = Field(foreign_key="member.id")
+    status: str = "Active"
+
+class Loan(LoanBase, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    borrowed_date: datetime = Field(default_factory=datetime.now)
+    due_date: datetime
+    returned_date: datetime | None = None
+
+class LoanCreate(SQLModel):
+    book_id: int
+    member_id: int
+    due_date: datetime
+
+class LoanRead(LoanBase):
+    id: int
+    borrowed_date: datetime
+    due_date: datetime
+    returned_date: datetime | None
+
+class LoanUpdate(SQLModel):
+    status: str | None = None
+    returned_date: datetime | None = None
