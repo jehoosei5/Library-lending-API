@@ -1,21 +1,23 @@
 from datetime import datetime
 from sqlmodel import SQLModel, Field
+from services.isbn_gen import generate_book_id
 
 class BookBase(SQLModel):
     title: str
     author: str | None = None 
-    isbn: str = Field(unique=True)
     total_copies: int
     available_copies: int
 
 class Book(BookBase, table=True):
     id: int | None = Field(default=None, primary_key=True)
+    isbn: str = Field(default_factory=generate_book_id, unique=True)
 
 class BookCreate(BookBase):
     pass
 
 class BookRead(BookBase):
     id: int
+    isbn: str
 
 class BookUpdate(SQLModel):
     title: str | None = None

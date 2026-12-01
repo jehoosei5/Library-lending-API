@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from database import create_tables, get_session
 from contextlib import asynccontextmanager
+from routes.library_routes import app as library_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -15,6 +16,8 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan
 )
+
+app.include_router(library_router)
 
 @app.get("/")
 def health():
