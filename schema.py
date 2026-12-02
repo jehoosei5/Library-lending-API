@@ -1,6 +1,7 @@
 from datetime import datetime
 from sqlmodel import SQLModel, Field
 from services.isbn_gen import generate_book_id
+from typing import Optional
 
 class BookBase(SQLModel):
     title: str
@@ -20,10 +21,10 @@ class BookRead(BookBase):
     isbn: str
 
 class BookUpdate(SQLModel):
-    title: str | None = None
-    author: str | None = None
-    total_copies: int | None = None
-    available_copies: int | None = None
+    title: Optional[str] = None
+    author: Optional[str] = None
+    total_copies: Optional[int] = None
+    available_copies: Optional[int] = None
 
 class MemberBase(SQLModel):
     name: str

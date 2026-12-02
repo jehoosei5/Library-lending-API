@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlmodel import Session, select
 from database import get_session
-from schema import BookCreate, BookRead, Book
+from schema import BookCreate, BookRead, Book, BookUpdate
 from typing import Optional
 
 app = APIRouter(
@@ -52,6 +52,20 @@ def get_book(
     if not books:
         raise HTTPException(status_code=404, detail="Book not found")
     return books
+
+#update a book
+@app.patch("/books/{book_id}", response_model=BookRead)
+def update_book(book_id: int, book: BookUpdate, session: Session = Depends(get_session)):
+    db_book = session.get(Book, book_id)
+    if not db_book:
+        raise HTTPException(status_code=404, detail="Book not found")
+    book_data = book.model_dump(exclude_unset=True)
+    for key, value in book_data.items():
+        setattr(db_book, key, value)
+    session.add(db_book)
+    session.commit()
+    session.refresh(db_book)
+    return db_book
     
 
     
