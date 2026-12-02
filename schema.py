@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from sqlmodel import SQLModel, Field
 from services.isbn_gen import generate_book_id
 from typing import Optional
@@ -33,7 +33,7 @@ class MemberBase(SQLModel):
 
 class Member(MemberBase, table=True):
     id: int | None = Field(default=None, primary_key=True)
-    join_date: datetime = Field(default_factory=datetime.now)
+    join_date: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class MemberCreate(MemberBase):
     pass
@@ -54,7 +54,7 @@ class LoanBase(SQLModel):
 
 class Loan(LoanBase, table=True):
     id: int | None = Field(default=None, primary_key=True)
-    borrowed_date: datetime = Field(default_factory=datetime.now)
+    borrowed_date: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     due_date: datetime
     returned_date: datetime | None = None
 
