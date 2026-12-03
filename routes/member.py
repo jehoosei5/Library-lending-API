@@ -19,10 +19,10 @@ def create_member(member: MemberCreate, session: Session = Depends(get_session))
     session.refresh(db_member)
     return db_member
 
-#list all members
+#list all members with pagination
 @app.get("/", response_model=list[MemberRead])
-def list_members(session: Session = Depends(get_session)):
-    query = select(Member)
+def list_members(skip: int, limit: int, session: Session = Depends(get_session)):
+    query = select(Member).offset(skip).limit(limit)
     members = session.exec(query).all()
     return members
 

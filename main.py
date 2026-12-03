@@ -3,6 +3,7 @@ from database import create_tables, get_session
 from contextlib import asynccontextmanager
 from routes.books import app as library_router
 from routes.member import app as member_router
+from routes.loan import app as loan_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -20,6 +21,7 @@ app = FastAPI(
 
 app.include_router(library_router)
 app.include_router(member_router)
+app.include_router(loan_router)
 
 
 @app.get("/")

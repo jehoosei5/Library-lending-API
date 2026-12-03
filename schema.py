@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
-from sqlmodel import SQLModel, Field
+from sqlmodel import SQLModel, Field, Relationship
 from services.isbn_gen import generate_book_id
-from typing import Optional
+from typing import Optional, List
 
 class BookBase(SQLModel):
     title: str
@@ -12,6 +12,9 @@ class BookBase(SQLModel):
 class Book(BookBase, table=True):
     id: int | None = Field(default=None, primary_key=True)
     isbn: str = Field(default_factory=generate_book_id, unique=True)
+
+    #Book can have multiple loans
+    loans: List["Loan"] = Relationship(back_populates="book")
 
 class BookCreate(BookBase):
     pass
@@ -34,6 +37,9 @@ class MemberBase(SQLModel):
 class Member(MemberBase, table=True):
     id: int | None = Field(default=None, primary_key=True)
     join_date: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+    #Member can have multiple loans
+    loans: List["Loan"] = Relationship(back_populates="member")
 
 class MemberCreate(MemberBase):
     pass
@@ -58,6 +64,10 @@ class Loan(LoanBase, table=True):
     due_date: datetime
     returned_date: datetime | None = None
 
+    #Loan belongs to a book and a member
+    book: Optional[Book] = Relationship(back_populates="loans")
+    member: Optional[Member] = Relationship(back_populates="loans")
+
 class LoanCreate(SQLModel):
     book_id: int
     member_id: int
@@ -72,3 +82,7 @@ class LoanRead(LoanBase):
 class LoanUpdate(SQLModel):
     status: str | None = None
     returned_date: datetime | None = None
+
+class LoanReadWithDetails(LoanRead):
+    book: BookRead
+    member: MemberRead

@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
+from requests import session
 from sqlmodel import Session, select
 from database import get_session
 from schema import BookCreate, BookRead, Book, BookUpdate
@@ -18,12 +19,13 @@ def create_book(book: BookCreate, session: Session = Depends(get_session)):
     session.refresh(db_book)
     return db_book
 
-#list all books
+#list all books with pagination
 @app.get("/books", response_model=list[BookRead])
-def list_books(session: Session = Depends(get_session)):
-    query = select(Book)
+def list_books(skip:int, limit: int, session: Session = Depends(get_session)):
+    query = select(Book).offset(skip).limit(limit)
     books = session.exec(query).all()
     return books
+    
 
 #get book
 @app.get("/books/get_book", response_model=list[BookRead])
